@@ -1,13 +1,14 @@
 <?php
 
+use App\Http\Controllers\Admin\AppointmentController;
 use App\Http\Controllers\Admin\InvestigationController;
 use App\Http\Controllers\Admin\InvestigationReceiptController;
-use App\Http\Controllers\Admin\PrescriptionIntakeController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\TechnicianCommissionController;
 use App\Http\Controllers\Admin\TechnicianCommissionRateController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Doctor\DoctorAppointmentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -28,14 +29,19 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
 
-    Route::middleware('role:admin|staff')->prefix('prescription-intakes')->group(function () {
-        Route::get('/patients', [PrescriptionIntakeController::class, 'patients']);
-        Route::get('/', [PrescriptionIntakeController::class, 'index']);
-        Route::post('/', [PrescriptionIntakeController::class, 'store']);
-        Route::get('/{prescriptionIntake}', [PrescriptionIntakeController::class, 'show']);
-        Route::put('/{prescriptionIntake}', [PrescriptionIntakeController::class, 'update']);
-        Route::patch('/{prescriptionIntake}', [PrescriptionIntakeController::class, 'update']);
-        Route::delete('/{prescriptionIntake}', [PrescriptionIntakeController::class, 'destroy']);
+    Route::middleware('role:admin|staff')->prefix('appointments')->group(function () {
+        Route::get('/', [AppointmentController::class, 'index']);
+        Route::post('/', [AppointmentController::class, 'store']);
+        Route::get('/{serialNumber}', [AppointmentController::class, 'show']);
+        Route::put('/{serialNumber}', [AppointmentController::class, 'update']);
+        Route::patch('/{serialNumber}', [AppointmentController::class, 'update']);
+        Route::delete('/{serialNumber}', [AppointmentController::class, 'destroy']);
+    });
+
+    Route::middleware('role:doctor')->prefix('doctor/appointments')->group(function () {
+        Route::get('/', [DoctorAppointmentController::class, 'index']);
+        Route::get('/{serialNumber}', [DoctorAppointmentController::class, 'show']);
+        Route::post('/{serialNumber}/start-prescription', [DoctorAppointmentController::class, 'startPrescription']);
     });
 
     Route::middleware('role:admin')->prefix('admin')->group(function () {

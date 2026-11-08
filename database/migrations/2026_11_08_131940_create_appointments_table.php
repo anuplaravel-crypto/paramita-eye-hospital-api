@@ -11,17 +11,20 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('patients', function (Blueprint $table) {
-            $table->id();
+        Schema::create('appointments', function (Blueprint $table) {
+            $table->bigIncrements('serial_number');
+            $table->date('date')->useCurrent();
             $table->string('name');
             $table->unsignedTinyInteger('age');
             $table->string('gender', 20);
             $table->string('phone', 20)->index();
+            $table->foreignId('doctor_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('status', 20)->default('waiting');
+            $table->timestamp('prescription_started_at')->nullable();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
-            $table->softDeletes();
-            $table->index(['name', 'phone']);
+            $table->index(['doctor_id', 'status', 'date']);
         });
     }
 
@@ -30,6 +33,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('patients');
+        Schema::dropIfExists('appointments');
     }
 };

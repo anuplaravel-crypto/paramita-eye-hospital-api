@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Models\Appointment;
+use App\Models\User;
+use App\Repositories\Contracts\AppointmentRepository;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
+class EloquentAppointmentRepository implements AppointmentRepository
+{
+    public function paginateForStaff(?string $search): LengthAwarePaginator
+    {
+        return Appointment::query()
+            ->with('doctor:id,name')
+            ->when($search !== null && $search !== '', function ($query) use ($search): void {
+                $query->where(function ($query) use ($search): void {
+                    $query->where('name', 'like', '%'.$search.'%')
+                        ->orWhere('phone', 'like', '%'.$search.'%')
+                        ->orWhere('date', 'like', '%'.$search.'%')
+                        ->orWhere('serial_number', ctype_digit($search) ? (int) $search : -1);
+                });
+            })
+            ->orderByDesc('date')
+            ->orderByDesc('serial_number')
+            ->paginate(25);
+    }
+
+    public function paginateForDoctor(int $doctorId, ?string $search): LengthAwarePaginator
+    {
+        return Appointment::query()
+            ->with('doctor:id,name')
+            ->where('doctor_id', $doctorId)
+            ->when($search !== null && $search !== '', function ($query) use ($search): void {
+                $query->where(function ($query) use ($search): void {
+                    $query->where('name', 'like', '%'.$search.'%')
+                        ->orWhere('phone', 'like', '%'.$search.'%')
+                        ->orWhere('date', 'like', '%'.$search.'%')
+                        ->orWhere('serial_number', ctype_digit($search) ? (int) $search : -1);
+                });
+            })
+            ->orderByRaw("CASE WHEN status = 'in_progress' THEN 0 ELSE 1 END")
+            ->orderByDesc('date')
+            ->orderByDesc('serial_number')
+            ->paginate(25);
+    }
+
+    public function find(int $serialNumber): Appointment
+    {
+        return Appointment::query()->with('doctor:id,name')->findOrFail($serialNumber);
+    }
+
+    public function findForDoctor(int $serialNumber, int $doctorId): Appointment
+    {
+        return Appointment::query()
+            ->with('doctor:id,name')
+            ->where('doctor_id', $doctorId)
+            ->findOrFail($serialNumber);
+    }
+
+    public function soleActiveDoctorId(): ?int
+    {
+        $doctorIds = User::query()
+            ->role('doctor')
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->limit(2)
+            ->pluck('id');
+
+        return $doctorIds->count() === 1 ? (int) $doctorIds->first() : null;
+    }
+
+    public function create(array $attributes): Appointment
+    {
+        $appointment = Appointment::query()->create($attributes);
+
+        return $this->find((int) $appointment->serial_number);
+    }
+
+    public function update(Appointment $appointment, array $attributes): Appointment
+    {
+        $appointment->fill($attributes)->save();
+
+        return $this->find((int) $appointment->serial_number);
+    }
+
+    public function delete(Appointment $appointment): void
+    {
+        $appointment->delete();
+    }
+}
