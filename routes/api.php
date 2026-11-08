@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\InvestigationController;
 use App\Http\Controllers\Admin\InvestigationReceiptController;
+use App\Http\Controllers\Admin\PrescriptionIntakeController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\TechnicianCommissionController;
 use App\Http\Controllers\Admin\TechnicianCommissionRateController;
@@ -26,6 +27,16 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+
+    Route::middleware('role:admin|staff')->prefix('prescription-intakes')->group(function () {
+        Route::get('/patients', [PrescriptionIntakeController::class, 'patients']);
+        Route::get('/', [PrescriptionIntakeController::class, 'index']);
+        Route::post('/', [PrescriptionIntakeController::class, 'store']);
+        Route::get('/{prescriptionIntake}', [PrescriptionIntakeController::class, 'show']);
+        Route::put('/{prescriptionIntake}', [PrescriptionIntakeController::class, 'update']);
+        Route::patch('/{prescriptionIntake}', [PrescriptionIntakeController::class, 'update']);
+        Route::delete('/{prescriptionIntake}', [PrescriptionIntakeController::class, 'destroy']);
+    });
 
     Route::middleware('role:admin')->prefix('admin')->group(function () {
         Route::get('/permissions', [RoleController::class, 'permissions']);
