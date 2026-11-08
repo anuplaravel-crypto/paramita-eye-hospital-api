@@ -1,0 +1,137 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Models\Investigation;
+use App\Models\InvestigationReceipt;
+use App\Models\User;
+use App\Repositories\Contracts\InvestigationReceiptRepository;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+class EloquentInvestigationReceiptRepository implements InvestigationReceiptRepository
+{
+    /** @return Collection<int, InvestigationReceipt> */
+    public function all(): Collection
+    {
+        return $this->receiptQuery()->orderByDesc('created_at')->orderByDesc('id')->get();
+    }
+
+    public function findById(int $id): InvestigationReceipt
+    {
+        return $this->receiptQuery()->findOrFail($id);
+    }
+
+    public function latestReceiptNumber(string $investigationType): ?string
+    {
+        $number = InvestigationReceipt::query()
+            ->where('investigation_type', $investigationType)
+            ->orderByDesc('id')
+            ->value('receipt_number');
+
+        return $number === null ? null : (string) $number;
+    }
+
+    public function dailyFinancialTotals(string $date, ?int $investigationId = null): array
+    {
+        $query = DB::table('investigation_receipts as receipts')
+            ->leftJoin('investigation_receipt_items as items', 'items.investigation_receipt_id', '=', 'receipts.id')
+            ->whereDate('receipts.receipt_date', $date);
+
+        if ($investigationId !== null) {
+            $query->where('items.investigation_id', $investigationId);
+        }
+
+        $totals = $query
+            ->selectRaw(
+                'COALESCE(SUM(items.price - items.discount), 0) as investigation_collection'
+            )
+            ->selectRaw('COALESCE(SUM(items.agent_commission), 0) as agent_commission')
+            ->selectRaw('COALESCE(SUM(items.customer_requested_discount), 0) as customer_requested_discount')
+            ->selectRaw('COUNT(items.id) as investigation_count')
+            ->first();
+
+        return [
+            'investigation_collection' => (string) ($totals->investigation_collection ?? '0.00'),
+            'agent_commission' => (string) ($totals->agent_commission ?? '0.00'),
+            'customer_requested_discount' => (string) ($totals->customer_requested_discount ?? '0.00'),
+            'investigation_count' => (int) ($totals->investigation_count ?? 0),
+        ];
+    }
+
+    public function create(array $attributes, array $items): InvestigationReceipt
+    {
+        $receipt = DB::transaction(function () use ($attributes, $items): InvestigationReceipt {
+            $receipt = InvestigationReceipt::query()->create($attributes);
+            $this->persistItems($receipt, $items);
+
+            return $receipt;
+        });
+
+        return $this->findById($receipt->id);
+    }
+
+    public function update(InvestigationReceipt $receipt, array $attributes, array $items): InvestigationReceipt
+    {
+        DB::transaction(function () use ($receipt, $attributes, $items): void {
+            $receipt->fill($attributes)->save();
+            $receipt->items()->delete();
+            $this->persistItems($receipt, $items);
+        });
+
+        return $this->findById($receipt->id);
+    }
+
+    public function delete(InvestigationReceipt $receipt): void
+    {
+        $receipt->delete();
+    }
+
+    public function investigationsByIds(array $investigationIds): Collection
+    {
+        if ($investigationIds === []) {
+            return collect();
+        }
+
+        return Investigation::query()->whereIn('id', $investigationIds)->get(['id', 'name', 'price']);
+    }
+
+    public function activeInvestigationTechnicians(array $technicianIds): Collection
+    {
+        if ($technicianIds === []) {
+            return collect();
+        }
+
+        return User::query()
+            ->select(['id', 'name'])
+            ->whereIn('id', $technicianIds)
+            ->where('is_active', true)
+            ->whereHas('roles', function (Builder $query): void {
+                $query->whereIn('name', ['technishian', 'technician'])->where('guard_name', 'web');
+            })
+            ->get();
+    }
+
+    /** @param list<array{attributes: array<string, mixed>, commission: array<string, mixed>|null}> $items */
+    private function persistItems(InvestigationReceipt $receipt, array $items): void
+    {
+        foreach ($items as $preparedItem) {
+            $receiptItem = $receipt->items()->create($preparedItem['attributes']);
+            if ($preparedItem['commission'] !== null) {
+                $receiptItem->technicianCommission()->create($preparedItem['commission']);
+            }
+        }
+    }
+
+    /** @return Builder<InvestigationReceipt> */
+    private function receiptQuery(): Builder
+    {
+        return InvestigationReceipt::query()->with([
+            'items.investigation',
+            'items.investigationDoneBy:id,name',
+            'items.technicianCommission',
+            'updatedBy:id,name',
+        ]);
+    }
+}

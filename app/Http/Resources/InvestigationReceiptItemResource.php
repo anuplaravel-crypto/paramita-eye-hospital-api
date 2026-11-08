@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Models\InvestigationReceiptItem;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * @mixin InvestigationReceiptItem
+ */
+class InvestigationReceiptItemResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'investigation_id' => $this->investigation_id,
+            'investigation' => $this->whenLoaded('investigation', fn (): ?array => $this->investigation === null ? null : [
+                'id' => $this->investigation->id,
+                'name' => $this->investigation->name,
+            ]),
+            'price' => $this->price,
+            'discount' => $this->discount,
+            'customer_requested_discount' => $this->customer_requested_discount,
+            'agent_commission' => $this->agent_commission,
+            'doctor_commission' => $this->doctor_commission,
+            'investigation_done_by_user_id' => $this->investigation_done_by_user_id,
+            'investigation_done_by' => $this->whenLoaded('investigationDoneBy', fn (): ?array => $this->investigationDoneBy === null ? null : [
+                'id' => $this->investigationDoneBy->id,
+                'name' => $this->investigationDoneBy->name,
+            ]),
+        ];
+    }
+}

@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Providers;
+
+use App\Repositories\Contracts\InvestigationReceiptRepository;
+use App\Repositories\Contracts\InvestigationRepository;
+use App\Repositories\Contracts\RoleRepository;
+use App\Repositories\Contracts\TechnicianCommissionRateRepository;
+use App\Repositories\Contracts\TechnicianCommissionRepository;
+use App\Repositories\Contracts\UserAuthRepository;
+use App\Repositories\Contracts\UserRepository;
+use App\Repositories\EloquentInvestigationReceiptRepository;
+use App\Repositories\EloquentInvestigationRepository;
+use App\Repositories\EloquentRoleRepository;
+use App\Repositories\EloquentTechnicianCommissionRateRepository;
+use App\Repositories\EloquentTechnicianCommissionRepository;
+use App\Repositories\EloquentUserAuthRepository;
+use App\Repositories\EloquentUserRepository;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        $this->app->bind(InvestigationReceiptRepository::class, EloquentInvestigationReceiptRepository::class);
+        $this->app->bind(InvestigationRepository::class, EloquentInvestigationRepository::class);
+        $this->app->bind(RoleRepository::class, EloquentRoleRepository::class);
+        $this->app->bind(UserAuthRepository::class, EloquentUserAuthRepository::class);
+        $this->app->bind(UserRepository::class, EloquentUserRepository::class);
+        $this->app->bind(TechnicianCommissionRateRepository::class, EloquentTechnicianCommissionRateRepository::class);
+        $this->app->bind(TechnicianCommissionRepository::class, EloquentTechnicianCommissionRepository::class);
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        //
+    }
+}
