@@ -6,6 +6,7 @@ use App\Models\Appointment;
 use App\Models\User;
 use App\Repositories\Contracts\AppointmentRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 
 class EloquentAppointmentRepository implements AppointmentRepository
 {
@@ -58,16 +59,17 @@ class EloquentAppointmentRepository implements AppointmentRepository
             ->findOrFail($serialNumber);
     }
 
-    public function soleActiveDoctorId(): ?int
+    public function findDoctorIdByNameAndType(string $name, string $type): ?int
     {
-        $doctorIds = User::query()
-            ->role('doctor')
-            ->where('is_active', true)
-            ->orderBy('id')
-            ->limit(2)
-            ->pluck('id');
+        $doctorId = User::query()
+            ->where('name', $name)
+            ->where('type', $type)
+            ->whereHas('roles', function (Builder $query): void {
+                $query->where('name', 'doctor')->where('guard_name', 'web');
+            })
+            ->value('id');
 
-        return $doctorIds->count() === 1 ? (int) $doctorIds->first() : null;
+        return $doctorId === null ? null : (int) $doctorId;
     }
 
     public function create(array $attributes): Appointment

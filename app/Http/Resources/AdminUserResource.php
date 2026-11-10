@@ -23,6 +23,11 @@ class AdminUserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,
+            'specialty' => $this->specialty,
+            'qualifications' => $this->qualifications,
+            'bmdc_registration_number' => $this->bmdc_registration_number,
+            'years_of_experience' => $this->years_of_experience,
+            'type' => $this->type,
             'is_active' => $this->is_active,
             'role' => $role === null ? null : [
                 'id' => $role->id,

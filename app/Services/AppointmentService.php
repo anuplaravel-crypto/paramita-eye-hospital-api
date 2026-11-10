@@ -9,6 +9,10 @@ use Illuminate\Validation\ValidationException;
 
 class AppointmentService
 {
+    private const DOCTOR_NAME = 'Dr. Hari Sankar Das';
+
+    private const DOCTOR_TYPE = 'indoor';
+
     public function __construct(private AppointmentRepository $repository) {}
 
     public function getStaffAppointments(?string $search): LengthAwarePaginator
@@ -34,9 +38,17 @@ class AppointmentService
     /** @param array<string, mixed> $data */
     public function createAppointment(array $data, int $userId): Appointment
     {
+        $doctorId = $this->repository->findDoctorIdByNameAndType(self::DOCTOR_NAME, self::DOCTOR_TYPE);
+
+        if ($doctorId === null) {
+            throw ValidationException::withMessages([
+                'doctor_id' => 'Dr. Hari Sankar Das must have the doctor role and Indoor type before appointments can be assigned.',
+            ]);
+        }
+
         return $this->repository->create([
             ...$data,
-            'doctor_id' => $this->repository->soleActiveDoctorId(),
+            'doctor_id' => $doctorId,
             'status' => 'waiting',
             'created_by' => $userId,
             'updated_by' => $userId,

@@ -25,7 +25,7 @@ class UserManagementService
     }
 
     /**
-     * @param  array{name: string, email: string, password: string, phone?: ?string, role_id: int|string, is_active?: bool}  $data
+     * @param  array{name: string, email: string, password: string, phone?: ?string, specialty?: ?string, qualifications?: ?string, bmdc_registration_number?: ?string, years_of_experience?: ?int, type?: ?string, role_id: int|string, is_active?: bool}  $data
      */
     public function createUser(array $data): User
     {
@@ -34,6 +34,11 @@ class UserManagementService
             'email' => $data['email'],
             'password' => $data['password'],
             'phone' => $data['phone'] ?? null,
+            'specialty' => $data['specialty'] ?? null,
+            'qualifications' => $data['qualifications'] ?? null,
+            'bmdc_registration_number' => $data['bmdc_registration_number'] ?? null,
+            'years_of_experience' => $data['years_of_experience'] ?? null,
+            'type' => $data['type'] ?? null,
             'is_active' => $data['is_active'] ?? true,
         ], (int) $data['role_id']);
 
@@ -41,7 +46,7 @@ class UserManagementService
     }
 
     /**
-     * @param  array{name: string, email: string, password?: ?string, phone?: ?string, role_id: int|string, is_active?: bool}  $data
+     * @param  array{name: string, email: string, password?: ?string, phone?: ?string, specialty?: ?string, qualifications?: ?string, bmdc_registration_number?: ?string, years_of_experience?: ?int, type?: ?string, role_id: int|string, is_active?: bool}  $data
      */
     public function updateUser(int $id, array $data, User $actor): User
     {
@@ -70,6 +75,11 @@ class UserManagementService
             'name' => $data['name'],
             'email' => $data['email'],
             'phone' => $data['phone'] ?? null,
+            'specialty' => $data['specialty'] ?? $user->specialty,
+            'qualifications' => $data['qualifications'] ?? $user->qualifications,
+            'bmdc_registration_number' => $data['bmdc_registration_number'] ?? $user->bmdc_registration_number,
+            'years_of_experience' => $data['years_of_experience'] ?? $user->years_of_experience,
+            'type' => $data['type'] ?? $user->type,
             'is_active' => $isActive,
         ];
 
