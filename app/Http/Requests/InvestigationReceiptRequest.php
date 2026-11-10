@@ -2,6 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
+use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -28,7 +31,24 @@ abstract class InvestigationReceiptRequest extends FormRequest
             'investigation_type' => ['required', Rule::in(['indoor', 'outdoor'])],
             'receipt_number' => ['required', 'string', 'max:255', $receiptNumberRule],
             'patient_name' => ['required', 'string', 'max:255'],
-            'doctor_name' => ['required', 'string', 'max:255'],
+            'doctor_name' => [
+                'required',
+                'string',
+                'max:255',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    $isDoctorOfSelectedType = User::query()
+                        ->where('name', $value)
+                        ->where('type', $this->input('investigation_type'))
+                        ->whereHas('roles', function (Builder $query): void {
+                            $query->where('name', 'doctor')->where('guard_name', 'web');
+                        })
+                        ->exists();
+
+                    if (! $isDoctorOfSelectedType) {
+                        $fail('Select a doctor whose type matches the investigation type.');
+                    }
+                },
+            ],
             'contact_number' => ['required', 'string', 'max:255'],
             'items' => ['required', 'array', 'min:1'],
             'items.*' => ['required', 'array:investigation_id,discount,customer_requested_discount,agent_commission,doctor_commission,investigation_done_by_user_id'],

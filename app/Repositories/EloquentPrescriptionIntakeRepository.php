@@ -26,6 +26,21 @@ class EloquentPrescriptionIntakeRepository implements PrescriptionIntakeReposito
             ->paginate(25);
     }
 
+    public function paginatePatients(?string $search, int $perPage): LengthAwarePaginator
+    {
+        return Patient::query()
+            ->when($search !== null && $search !== '', function ($query) use ($search): void {
+                $query->where(function ($query) use ($search): void {
+                    $query->where('name', 'like', '%'.$search.'%')
+                        ->orWhere('phone', 'like', '%'.$search.'%')
+                        ->orWhere('id', ctype_digit($search) ? (int) $search : -1);
+                });
+            })
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate($perPage);
+    }
+
     public function findIntake(int $id): PrescriptionIntake
     {
         return PrescriptionIntake::query()

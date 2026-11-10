@@ -11,6 +11,8 @@ interface PrescriptionIntakeRepository
 {
     public function paginate(?string $search): LengthAwarePaginator;
 
+    public function paginatePatients(?string $search, int $perPage): LengthAwarePaginator;
+
     public function findIntake(int $id): PrescriptionIntake;
 
     /** @return Collection<int, Patient> */

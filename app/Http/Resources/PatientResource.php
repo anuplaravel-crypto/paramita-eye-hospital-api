@@ -22,6 +22,7 @@ class PatientResource extends JsonResource
             'age' => $this->age,
             'gender' => $this->gender,
             'phone' => $this->phone,
+            'created_at' => $this->created_at?->toIso8601String(),
         ];
     }
 }

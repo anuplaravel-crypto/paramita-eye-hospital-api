@@ -18,6 +18,11 @@ class PrescriptionIntakeService
         return $this->repository->paginate($search);
     }
 
+    public function getPatients(?string $search, int $perPage): LengthAwarePaginator
+    {
+        return $this->repository->paginatePatients($search, $perPage);
+    }
+
     public function getIntake(int $id): PrescriptionIntake
     {
         return $this->repository->findIntake($id);
