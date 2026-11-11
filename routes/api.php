@@ -51,6 +51,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('roles', RoleController::class);
         Route::apiResource('investigations', InvestigationController::class);
         Route::get('investigation-receipts/daily-summary', [InvestigationReceiptController::class, 'dailySummary']);
+        Route::get('investigation-receipts/report-summary', [InvestigationReceiptController::class, 'reportSummary']);
         Route::get('investigation-receipts/next-number', [InvestigationReceiptController::class, 'nextNumber']);
         Route::apiResource('investigation-receipts', InvestigationReceiptController::class);
         Route::get('patients', [PatientController::class, 'index']);

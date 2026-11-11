@@ -60,6 +60,45 @@ class EloquentInvestigationReceiptRepository implements InvestigationReceiptRepo
         ];
     }
 
+    public function financialTotalsForPeriod(string $fromDate, string $toDate, ?int $investigationId = null, ?string $investigationType = null, ?string $doctorName = null, ?int $technicianId = null): array
+    {
+        $query = DB::table('investigation_receipts as receipts')
+            ->join('investigation_receipt_items as items', 'items.investigation_receipt_id', '=', 'receipts.id')
+            ->leftJoin('technician_commissions as technician_commissions', 'technician_commissions.investigation_receipt_item_id', '=', 'items.id')
+            ->whereBetween('receipts.receipt_date', [$fromDate, $toDate]);
+
+        if ($investigationId !== null) {
+            $query->where('items.investigation_id', $investigationId);
+        }
+        if ($investigationType !== null) {
+            $query->where('receipts.investigation_type', $investigationType);
+        }
+        if ($doctorName !== null && $doctorName !== '') {
+            $query->where('receipts.doctor_name', $doctorName);
+        }
+        if ($technicianId !== null) {
+            $query->where('technician_commissions.technician_id', $technicianId);
+        }
+
+        $totals = $query
+            ->selectRaw('COALESCE(SUM(items.price - items.discount), 0) as investigation_collection')
+            ->selectRaw('COALESCE(SUM(items.agent_commission), 0) as agent_commission')
+            ->selectRaw('COALESCE(SUM(items.customer_requested_discount), 0) as customer_requested_discount')
+            ->selectRaw('COALESCE(SUM(items.doctor_commission), 0) as doctor_commission')
+            ->selectRaw('COALESCE(SUM(technician_commissions.commission_amount), 0) as technician_commission')
+            ->selectRaw('COUNT(items.id) as investigation_count')
+            ->first();
+
+        return [
+            'investigation_collection' => (string) ($totals->investigation_collection ?? '0.00'),
+            'agent_commission' => (string) ($totals->agent_commission ?? '0.00'),
+            'customer_requested_discount' => (string) ($totals->customer_requested_discount ?? '0.00'),
+            'doctor_commission' => (string) ($totals->doctor_commission ?? '0.00'),
+            'technician_commission' => (string) ($totals->technician_commission ?? '0.00'),
+            'investigation_count' => (int) ($totals->investigation_count ?? 0),
+        ];
+    }
+
     public function create(array $attributes, array $items): InvestigationReceipt
     {
         $receipt = DB::transaction(function () use ($attributes, $items): InvestigationReceipt {

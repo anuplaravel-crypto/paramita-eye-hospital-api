@@ -28,6 +28,9 @@ class InvestigationReceiptItemResource extends JsonResource
             'customer_requested_discount' => $this->customer_requested_discount,
             'agent_commission' => $this->agent_commission,
             'doctor_commission' => $this->doctor_commission,
+            'technician_commission' => $this->whenLoaded('technicianCommission', fn (): string => (string) ($this->technicianCommission?->commission_amount ?? '0.00')),
+            'technician_id' => $this->whenLoaded('technicianCommission', fn (): ?int => $this->technicianCommission?->technician_id),
+            'technician_name' => $this->whenLoaded('technicianCommission', fn (): ?string => $this->technicianCommission?->technician_name),
             'investigation_done_by_user_id' => $this->investigation_done_by_user_id,
             'investigation_done_by' => $this->whenLoaded('investigationDoneBy', fn (): ?array => $this->investigationDoneBy === null ? null : [
                 'id' => $this->investigationDoneBy->id,

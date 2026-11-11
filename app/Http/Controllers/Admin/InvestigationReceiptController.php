@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DailyInvestigationReceiptSummaryRequest;
+use App\Http\Requests\InvestigationReportSummaryRequest;
 use App\Http\Requests\NextInvestigationReceiptNumberRequest;
 use App\Http\Requests\StoreInvestigationReceiptRequest;
 use App\Http\Requests\UpdateInvestigationReceiptRequest;
 use App\Http\Resources\DailyInvestigationReceiptSummaryResource;
 use App\Http\Resources\InvestigationReceiptResource;
+use App\Http\Resources\InvestigationReportSummaryResource;
 use App\Http\Resources\MessageResource;
 use App\Http\Resources\NextInvestigationReceiptNumberResource;
 use App\Services\InvestigationReceiptService;
@@ -25,6 +27,22 @@ class InvestigationReceiptController extends Controller
             $receiptService->dailyFinancialSummary(
                 $request->validated('date'),
                 $request->validated('investigation_id')
+            )
+        );
+    }
+
+    public function reportSummary(
+        InvestigationReportSummaryRequest $request,
+        InvestigationReceiptService $receiptService
+    ): InvestigationReportSummaryResource {
+        return new InvestigationReportSummaryResource(
+            $receiptService->financialSummaryForPeriod(
+                $request->validated('from_date'),
+                $request->validated('to_date'),
+                $request->validated('investigation_id'),
+                $request->validated('investigation_type'),
+                $request->validated('doctor_name'),
+                $request->validated('technician_id')
             )
         );
     }

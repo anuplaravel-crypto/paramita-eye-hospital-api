@@ -61,6 +61,29 @@ class InvestigationReceiptService
         ];
     }
 
+    /** @return array{from_date: string, to_date: string, investigation_id: ?int, total_investigation_collection: string, total_agent_commission: string, total_customer_requested_discount: string, cash_in_hand: string, total_doctor_commission: string, total_technician_commission: string, total_investigation_count: int} */
+    public function financialSummaryForPeriod(string $fromDate, string $toDate, ?int $investigationId = null, ?string $investigationType = null, ?string $doctorName = null, ?int $technicianId = null): array
+    {
+        $totals = $this->receiptRepository->financialTotalsForPeriod($fromDate, $toDate, $investigationId, $investigationType, $doctorName, $technicianId);
+
+        $collection = (float) $totals['investigation_collection'];
+        $agentCommission = (float) $totals['agent_commission'];
+        $requestedDiscount = (float) $totals['customer_requested_discount'];
+
+        return [
+            'from_date' => $fromDate,
+            'to_date' => $toDate,
+            'investigation_id' => $investigationId,
+            'total_investigation_collection' => number_format($collection, 2, '.', ''),
+            'total_agent_commission' => number_format($agentCommission, 2, '.', ''),
+            'total_customer_requested_discount' => number_format($requestedDiscount, 2, '.', ''),
+            'cash_in_hand' => number_format($collection - $agentCommission - $requestedDiscount, 2, '.', ''),
+            'total_doctor_commission' => number_format((float) $totals['doctor_commission'], 2, '.', ''),
+            'total_technician_commission' => number_format((float) $totals['technician_commission'], 2, '.', ''),
+            'total_investigation_count' => $totals['investigation_count'],
+        ];
+    }
+
     /** @param array<string, mixed> $data */
     public function createReceipt(array $data): InvestigationReceipt
     {
