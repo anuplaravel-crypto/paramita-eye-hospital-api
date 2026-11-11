@@ -64,6 +64,7 @@ class EloquentInvestigationReceiptRepository implements InvestigationReceiptRepo
     {
         $query = DB::table('investigation_receipts as receipts')
             ->join('investigation_receipt_items as items', 'items.investigation_receipt_id', '=', 'receipts.id')
+            ->join('investigations', 'investigations.id', '=', 'items.investigation_id')
             ->leftJoin('technician_commissions as technician_commissions', 'technician_commissions.investigation_receipt_item_id', '=', 'items.id')
             ->whereBetween('receipts.receipt_date', [$fromDate, $toDate]);
 
@@ -87,6 +88,18 @@ class EloquentInvestigationReceiptRepository implements InvestigationReceiptRepo
             ->selectRaw('COALESCE(SUM(items.doctor_commission), 0) as doctor_commission')
             ->selectRaw('COALESCE(SUM(technician_commissions.commission_amount), 0) as technician_commission')
             ->selectRaw('COUNT(items.id) as investigation_count')
+            ->selectRaw(
+                "COALESCE(SUM(CASE WHEN LOWER(TRIM(investigations.name)) IN ('laminate', 'laminate*2') THEN items.price - items.discount - items.customer_requested_discount ELSE 0 END), 0) as laminate_amount"
+            )
+            ->selectRaw(
+                "COALESCE(SUM(CASE WHEN LOWER(TRIM(investigations.name)) IN ('laminate', 'laminate*2') THEN items.discount + items.customer_requested_discount ELSE 0 END), 0) as laminate_discount"
+            )
+            ->selectRaw(
+                "COUNT(CASE WHEN LOWER(TRIM(investigations.name)) IN ('laminate', 'laminate*2') AND (items.discount > 0 OR items.customer_requested_discount > 0) THEN items.id ELSE NULL END) as laminate_discount_count"
+            )
+            ->selectRaw(
+                "COUNT(CASE WHEN LOWER(TRIM(investigations.name)) IN ('laminate', 'laminate*2') THEN items.id ELSE NULL END) as laminate_count"
+            )
             ->first();
 
         return [
@@ -96,6 +109,10 @@ class EloquentInvestigationReceiptRepository implements InvestigationReceiptRepo
             'doctor_commission' => (string) ($totals->doctor_commission ?? '0.00'),
             'technician_commission' => (string) ($totals->technician_commission ?? '0.00'),
             'investigation_count' => (int) ($totals->investigation_count ?? 0),
+            'laminate_amount' => (string) ($totals->laminate_amount ?? '0.00'),
+            'laminate_discount' => (string) ($totals->laminate_discount ?? '0.00'),
+            'laminate_discount_count' => (int) ($totals->laminate_discount_count ?? 0),
+            'laminate_count' => (int) ($totals->laminate_count ?? 0),
         ];
     }
 

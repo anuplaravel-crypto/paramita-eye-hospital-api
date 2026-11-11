@@ -18,7 +18,7 @@ interface InvestigationReceiptRepository
     /** @return array{investigation_collection: string, agent_commission: string, customer_requested_discount: string, investigation_count: int} */
     public function dailyFinancialTotals(string $date, ?int $investigationId = null): array;
 
-    /** @return array{investigation_collection: string, agent_commission: string, customer_requested_discount: string, doctor_commission: string, technician_commission: string, investigation_count: int} */
+    /** @return array{investigation_collection: string, agent_commission: string, customer_requested_discount: string, doctor_commission: string, technician_commission: string, investigation_count: int, laminate_amount: string, laminate_discount: string, laminate_discount_count: int, laminate_count: int} */
     public function financialTotalsForPeriod(string $fromDate, string $toDate, ?int $investigationId = null, ?string $investigationType = null, ?string $doctorName = null, ?int $technicianId = null): array;
 
     /** @param array<string, mixed> $attributes @param list<array{attributes: array<string, mixed>, commission: array<string, mixed>|null}> $items */

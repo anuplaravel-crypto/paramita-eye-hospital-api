@@ -61,7 +61,7 @@ class InvestigationReceiptService
         ];
     }
 
-    /** @return array{from_date: string, to_date: string, investigation_id: ?int, total_investigation_collection: string, total_agent_commission: string, total_customer_requested_discount: string, cash_in_hand: string, actual_cash_in_hand: string, total_doctor_commission: string, total_technician_commission: string, total_investigation_count: int} */
+    /** @return array{from_date: string, to_date: string, investigation_id: ?int, total_investigation_collection: string, total_agent_commission: string, total_customer_requested_discount: string, cash_in_hand: string, actual_cash_in_hand: string, total_doctor_commission: string, total_technician_commission: string, total_investigation_count: int, total_laminate_amount: string, total_laminate_discount: string, total_laminate_discount_count: int, total_laminate_count: int, actual_cash_after_laminate: string} */
     public function financialSummaryForPeriod(string $fromDate, string $toDate, ?int $investigationId = null, ?string $investigationType = null, ?string $doctorName = null, ?int $technicianId = null): array
     {
         $totals = $this->receiptRepository->financialTotalsForPeriod($fromDate, $toDate, $investigationId, $investigationType, $doctorName, $technicianId);
@@ -71,6 +71,9 @@ class InvestigationReceiptService
         $requestedDiscount = (float) $totals['customer_requested_discount'];
         $doctorCommission = (float) $totals['doctor_commission'];
         $technicianCommission = (float) $totals['technician_commission'];
+        $laminateAmount = (float) $totals['laminate_amount'];
+        $laminateDiscount = (float) $totals['laminate_discount'];
+        $actualCashInHand = $collection - $agentCommission - $requestedDiscount - $doctorCommission - $technicianCommission;
 
         return [
             'from_date' => $fromDate,
@@ -80,10 +83,15 @@ class InvestigationReceiptService
             'total_agent_commission' => number_format($agentCommission, 2, '.', ''),
             'total_customer_requested_discount' => number_format($requestedDiscount, 2, '.', ''),
             'cash_in_hand' => number_format($collection - $agentCommission - $requestedDiscount, 2, '.', ''),
-            'actual_cash_in_hand' => number_format($collection - $agentCommission - $requestedDiscount - $doctorCommission - $technicianCommission, 2, '.', ''),
+            'actual_cash_in_hand' => number_format($actualCashInHand, 2, '.', ''),
             'total_doctor_commission' => number_format($doctorCommission, 2, '.', ''),
             'total_technician_commission' => number_format($technicianCommission, 2, '.', ''),
             'total_investigation_count' => $totals['investigation_count'],
+            'total_laminate_amount' => number_format($laminateAmount, 2, '.', ''),
+            'total_laminate_discount' => number_format($laminateDiscount, 2, '.', ''),
+            'total_laminate_discount_count' => $totals['laminate_discount_count'],
+            'total_laminate_count' => $totals['laminate_count'],
+            'actual_cash_after_laminate' => number_format($actualCashInHand - $laminateAmount, 2, '.', ''),
         ];
     }
 

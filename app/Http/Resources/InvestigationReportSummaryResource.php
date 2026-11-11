@@ -22,6 +22,11 @@ class InvestigationReportSummaryResource extends JsonResource
             'total_doctor_commission' => (string) $this->resource['total_doctor_commission'],
             'total_technician_commission' => (string) $this->resource['total_technician_commission'],
             'total_investigation_count' => (int) $this->resource['total_investigation_count'],
+            'total_laminate_amount' => (string) $this->resource['total_laminate_amount'],
+            'total_laminate_discount' => (string) $this->resource['total_laminate_discount'],
+            'total_laminate_discount_count' => (int) $this->resource['total_laminate_discount_count'],
+            'total_laminate_count' => (int) $this->resource['total_laminate_count'],
+            'actual_cash_after_laminate' => (string) $this->resource['actual_cash_after_laminate'],
         ];
     }
 }
