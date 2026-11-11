@@ -18,6 +18,7 @@ class InvestigationReportSummaryResource extends JsonResource
             'total_agent_commission' => (string) $this->resource['total_agent_commission'],
             'total_customer_requested_discount' => (string) $this->resource['total_customer_requested_discount'],
             'cash_in_hand' => (string) $this->resource['cash_in_hand'],
+            'actual_cash_in_hand' => (string) $this->resource['actual_cash_in_hand'],
             'total_doctor_commission' => (string) $this->resource['total_doctor_commission'],
             'total_technician_commission' => (string) $this->resource['total_technician_commission'],
             'total_investigation_count' => (int) $this->resource['total_investigation_count'],
