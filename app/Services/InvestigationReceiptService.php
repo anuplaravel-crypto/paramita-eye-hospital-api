@@ -91,7 +91,7 @@ class InvestigationReceiptService
             'total_laminate_discount' => number_format($laminateDiscount, 2, '.', ''),
             'total_laminate_discount_count' => $totals['laminate_discount_count'],
             'total_laminate_count' => $totals['laminate_count'],
-            'actual_cash_after_laminate' => number_format($actualCashInHand - $laminateAmount, 2, '.', ''),
+            'actual_cash_after_laminate' => number_format($collection - $laminateAmount, 2, '.', ''),
         ];
     }
 
