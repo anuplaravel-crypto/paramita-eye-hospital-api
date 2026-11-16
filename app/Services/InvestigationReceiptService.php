@@ -172,6 +172,7 @@ class InvestigationReceiptService
             $rateId = $rate?->id;
             $technicianName = $technician?->name;
             $investigationName = $investigation->name;
+            $hasExistingCommissionForSameTechnician = false;
 
             if (
                 $existingCommission !== null
@@ -180,8 +181,11 @@ class InvestigationReceiptService
                     || (int) $existingItem->investigation_done_by_user_id === $technicianId
                 )
             ) {
-                $commissionAmount = (float) $existingCommission->commission_amount;
-                $rateId = $existingCommission->technician_commission_rate_id;
+                $hasExistingCommissionForSameTechnician = true;
+                if ($rate === null) {
+                    $commissionAmount = (float) $existingCommission->commission_amount;
+                    $rateId = $existingCommission->technician_commission_rate_id;
+                }
                 $technicianName = $existingCommission->technician_name;
                 $investigationName = $existingCommission->investigation_name;
             }
@@ -202,7 +206,7 @@ class InvestigationReceiptService
                     'doctor_commission' => $item['doctor_commission'] ?? null,
                     'investigation_done_by_user_id' => $technicianId,
                 ],
-                'commission' => $commissionAmount > 0 ? [
+                'commission' => $commissionAmount > 0 || $hasExistingCommissionForSameTechnician ? [
                     'technician_id' => $technicianId,
                     'technician_name' => $technicianName,
                     'investigation_id' => $investigationId,

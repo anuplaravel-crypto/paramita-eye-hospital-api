@@ -22,6 +22,9 @@ class InvestigationReceiptItem extends Model
         'agent_commission',
         'doctor_commission',
         'investigation_done_by_user_id',
+        'status',
+        'cancelled_at',
+        'cancelled_by_user_id',
     ];
 
     protected function casts(): array
@@ -32,6 +35,7 @@ class InvestigationReceiptItem extends Model
             'customer_requested_discount' => 'decimal:2',
             'agent_commission' => 'decimal:2',
             'doctor_commission' => 'decimal:2',
+            'cancelled_at' => 'datetime',
         ];
     }
 
