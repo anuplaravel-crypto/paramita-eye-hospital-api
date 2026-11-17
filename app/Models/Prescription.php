@@ -33,6 +33,6 @@ class Prescription extends Model
     /** @return HasMany<PrescriptionItem, $this> */
     public function items(): HasMany
     {
-        return $this->hasMany(PrescriptionItem::class)->orderBy('sort_order');
+        return $this->hasMany(PrescriptionItem::class)->where('status', 'active')->orderBy('sort_order');
     }
 }

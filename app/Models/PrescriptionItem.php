@@ -10,6 +10,7 @@ class PrescriptionItem extends Model
     protected $fillable = [
         'prescription_id', 'medicine_id', 'medicine_name', 'strength', 'dosage_form',
         'route', 'dose', 'frequency', 'duration', 'quantity', 'eye_side', 'instructions', 'sort_order',
+        'status', 'cancelled_at', 'cancelled_by_user_id', 'cancellation_reason',
     ];
 
     protected function casts(): array
@@ -19,6 +20,8 @@ class PrescriptionItem extends Model
             'medicine_id' => 'integer',
             'quantity' => 'decimal:2',
             'sort_order' => 'integer',
+            'cancelled_at' => 'datetime',
+            'cancelled_by_user_id' => 'integer',
         ];
     }
 

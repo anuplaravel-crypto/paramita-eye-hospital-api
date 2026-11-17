@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Http\Controllers\Doctor;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\SaveConsultationRequest;
+use App\Http\Requests\SaveInvestigationOrderRequest;
+use App\Http\Requests\SavePrescriptionRequest;
+use App\Http\Resources\AppointmentResource;
+use App\Models\Investigation;
+use App\Models\Medicine;
+use App\Services\DoctorClinicalRecordService;
+use Illuminate\Http\JsonResponse;
+
+class DoctorClinicalRecordController extends Controller
+{
+    public function catalogs(): JsonResponse
+    {
+        return response()->json([
+            'data' => [
+                'medicines' => Medicine::query()
+                    ->where('is_active', true)
+                    ->orderBy('name')
+                    ->get(['id', 'name', 'generic_name', 'brand_name', 'strength', 'dosage_form', 'route']),
+                'investigations' => Investigation::query()
+                    ->orderBy('name')
+                    ->get(['id', 'name', 'price']),
+            ],
+        ]);
+    }
+
+    public function saveConsultation(
+        SaveConsultationRequest $request,
+        int $serialNumber,
+        DoctorClinicalRecordService $service
+    ): AppointmentResource {
+        $appointment = $service->saveConsultation(
+            $serialNumber,
+            (int) $request->user()->getAuthIdentifier(),
+            $request->validated()
+        );
+
+        return $this->resourceWithClinicalData($appointment);
+    }
+
+    public function savePrescription(
+        SavePrescriptionRequest $request,
+        int $serialNumber,
+        DoctorClinicalRecordService $service
+    ): AppointmentResource {
+        $appointment = $service->savePrescription(
+            $serialNumber,
+            (int) $request->user()->getAuthIdentifier(),
+            $request->validated()
+        );
+
+        return $this->resourceWithClinicalData($appointment);
+    }
+
+    public function saveInvestigationOrder(
+        SaveInvestigationOrderRequest $request,
+        int $serialNumber,
+        DoctorClinicalRecordService $service
+    ): AppointmentResource {
+        $appointment = $service->saveInvestigationOrder(
+            $serialNumber,
+            (int) $request->user()->getAuthIdentifier(),
+            $request->validated()
+        );
+
+        return $this->resourceWithClinicalData($appointment);
+    }
+
+    private function resourceWithClinicalData(
+        \App\Models\Appointment $appointment
+    ): AppointmentResource {
+        return new AppointmentResource($appointment->load([
+            'doctor:id,name',
+            'consultation.prescriptions.items.medicine',
+            'consultation.investigationOrders.items.investigation',
+            'consultation.investigationOrders.items.receiptItem',
+        ]));
+    }
+}

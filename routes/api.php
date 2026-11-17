@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\TechnicianCommissionRateController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Doctor\DoctorAppointmentController;
+use App\Http\Controllers\Doctor\DoctorClinicalRecordController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -44,7 +45,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/', [DoctorAppointmentController::class, 'index']);
         Route::get('/{serialNumber}', [DoctorAppointmentController::class, 'show']);
         Route::post('/{serialNumber}/start-prescription', [DoctorAppointmentController::class, 'startPrescription']);
+        Route::put('/{serialNumber}/consultation', [DoctorClinicalRecordController::class, 'saveConsultation']);
+        Route::put('/{serialNumber}/prescription', [DoctorClinicalRecordController::class, 'savePrescription']);
+        Route::put('/{serialNumber}/investigation-order', [DoctorClinicalRecordController::class, 'saveInvestigationOrder']);
     });
+
+    Route::middleware('role:doctor')->get('/doctor/clinical-catalogs', [DoctorClinicalRecordController::class, 'catalogs']);
 
     Route::middleware('role:admin')->prefix('admin')->group(function () {
         Route::get('/permissions', [RoleController::class, 'permissions']);

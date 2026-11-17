@@ -21,10 +21,16 @@ class DoctorAppointmentController extends Controller
 
     public function show(int $serialNumber, SearchMyAppointmentsRequest $request, AppointmentService $service): AppointmentResource
     {
-        return new AppointmentResource($service->getDoctorAppointment(
+        $appointment = $service->getDoctorAppointment(
             $serialNumber,
             (int) $request->user()->getAuthIdentifier()
-        ));
+        );
+
+        return new AppointmentResource($appointment->load([
+            'consultation.prescriptions.items.medicine',
+            'consultation.investigationOrders.items.investigation',
+            'consultation.investigationOrders.items.receiptItem',
+        ]));
     }
 
     public function startPrescription(

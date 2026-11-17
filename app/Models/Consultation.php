@@ -10,7 +10,8 @@ class Consultation extends Model
 {
     protected $fillable = [
         'appointment_serial_number', 'doctor_id', 'chief_complaint', 'affected_eye',
-        'visual_acuity', 'examination_findings', 'assessment', 'notes', 'status',
+        'visual_acuity', 'examination_findings', 'assessment', 'notes', 'follow_up_plan',
+        'follow_up_note', 'operation_procedure', 'operation_eye_side', 'status',
         'started_at', 'completed_at', 'created_by',
     ];
 
