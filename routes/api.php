@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AppointmentController;
 use App\Http\Controllers\Admin\InvestigationController;
 use App\Http\Controllers\Admin\InvestigationReceiptController;
+use App\Http\Controllers\Admin\MedicineController;
 use App\Http\Controllers\Admin\PatientController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\TechnicianCommissionController;
@@ -50,6 +51,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/permissions', [RoleController::class, 'storePermission']);
         Route::apiResource('roles', RoleController::class);
         Route::apiResource('investigations', InvestigationController::class);
+        Route::apiResource('medicines', MedicineController::class);
         Route::get('investigation-receipts/daily-summary', [InvestigationReceiptController::class, 'dailySummary']);
         Route::get('investigation-receipts/report-summary', [InvestigationReceiptController::class, 'reportSummary']);
         Route::get('investigation-receipts/next-number', [InvestigationReceiptController::class, 'nextNumber']);

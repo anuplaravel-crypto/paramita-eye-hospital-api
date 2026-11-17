@@ -68,4 +68,10 @@ class InvestigationReceiptItem extends Model
     {
         return $this->belongsTo(User::class, 'investigation_done_by_user_id');
     }
+
+    /** @return BelongsTo<InvestigationOrderItem, $this> */
+    public function investigationOrderItem(): BelongsTo
+    {
+        return $this->belongsTo(InvestigationOrderItem::class, 'investigation_order_item_id');
+    }
 }

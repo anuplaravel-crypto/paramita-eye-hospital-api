@@ -31,4 +31,10 @@ class Investigation extends Model
     {
         return $this->hasMany(InvestigationReceiptItem::class);
     }
+
+    /** @return HasMany<InvestigationOrderItem, $this> */
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(InvestigationOrderItem::class);
+    }
 }

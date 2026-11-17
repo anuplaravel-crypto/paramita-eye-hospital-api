@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Appointment extends Model
 {
@@ -27,5 +28,11 @@ class Appointment extends Model
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'doctor_id');
+    }
+
+    /** @return HasOne<Consultation, $this> */
+    public function consultation(): HasOne
+    {
+        return $this->hasOne(Consultation::class, 'appointment_serial_number', 'serial_number');
     }
 }
