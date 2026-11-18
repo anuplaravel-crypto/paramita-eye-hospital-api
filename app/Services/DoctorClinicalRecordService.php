@@ -171,6 +171,7 @@ class DoctorClinicalRecordService
             }
 
             $item = null;
+            $isNewItem = empty($itemData['id']);
             if (! empty($itemData['id'])) {
                 $item = $activeItems->get((int) $itemData['id']);
                 if ($item === null) {
@@ -179,8 +180,7 @@ class DoctorClinicalRecordService
                     ]);
                 }
             } else {
-                $item = new PrescriptionItem(['status' => 'active']);
-                $prescription->items()->save($item);
+                $item = new PrescriptionItem();
             }
 
             $item->fill([
@@ -200,7 +200,12 @@ class DoctorClinicalRecordService
                 'cancelled_at' => null,
                 'cancelled_by_user_id' => null,
                 'cancellation_reason' => null,
-            ])->save();
+            ]);
+            if ($isNewItem) {
+                $prescription->items()->save($item);
+            } else {
+                $item->save();
+            }
             $keptIds[] = $item->id;
         }
 
