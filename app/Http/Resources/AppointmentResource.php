@@ -80,6 +80,7 @@ class AppointmentResource extends JsonResource
                             'price' => $item->price,
                             'doctor_discount' => $item->doctor_discount,
                             'status' => $item->status,
+                            'is_paid' => $item->receiptItem !== null,
                         ])->values(),
                     ])->values(),
                 ];
