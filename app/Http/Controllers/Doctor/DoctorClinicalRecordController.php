@@ -6,10 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\SaveConsultationRequest;
 use App\Http\Requests\SaveInvestigationOrderRequest;
 use App\Http\Requests\SavePrescriptionRequest;
+use App\Http\Requests\StoreMedicineRequest;
 use App\Http\Resources\AppointmentResource;
+use App\Http\Resources\MedicineResource;
 use App\Models\Investigation;
 use App\Models\Medicine;
 use App\Services\DoctorClinicalRecordService;
+use App\Services\MedicineService;
 use Illuminate\Http\JsonResponse;
 
 class DoctorClinicalRecordController extends Controller
@@ -27,6 +30,17 @@ class DoctorClinicalRecordController extends Controller
                     ->get(['id', 'name', 'price']),
             ],
         ]);
+    }
+
+    public function storeMedicine(StoreMedicineRequest $request, MedicineService $medicineService): JsonResponse
+    {
+        $data = $request->validated();
+        $data['created_by'] = (int) $request->user()->getAuthIdentifier();
+        $data['is_active'] = true;
+
+        return (new MedicineResource($medicineService->createMedicine($data)))
+            ->response()
+            ->setStatusCode(201);
     }
 
     public function saveConsultation(

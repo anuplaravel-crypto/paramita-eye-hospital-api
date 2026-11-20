@@ -51,6 +51,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::middleware('role:doctor')->get('/doctor/clinical-catalogs', [DoctorClinicalRecordController::class, 'catalogs']);
+    Route::middleware('role:doctor')->post('/doctor/medicines', [DoctorClinicalRecordController::class, 'storeMedicine']);
 
     Route::middleware('role:admin')->prefix('admin')->group(function () {
         Route::get('/permissions', [RoleController::class, 'permissions']);
