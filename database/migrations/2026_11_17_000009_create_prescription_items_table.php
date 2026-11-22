@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('prescription_items')) {
+        if (Schema::hasTable('prescription_items') || ! Schema::hasTable('medicines')) {
             return;
         }
 

@@ -9,8 +9,11 @@ use App\Http\Requests\SavePrescriptionRequest;
 use App\Http\Requests\StoreMedicineRequest;
 use App\Http\Resources\AppointmentResource;
 use App\Http\Resources\MedicineResource;
+use App\Models\Appointment;
+use App\Models\Dosage;
 use App\Models\Investigation;
 use App\Models\Medicine;
+use App\Models\PrescriptionInstructionOption;
 use App\Services\DoctorClinicalRecordService;
 use App\Services\MedicineService;
 use Illuminate\Http\JsonResponse;
@@ -23,8 +26,21 @@ class DoctorClinicalRecordController extends Controller
             'data' => [
                 'medicines' => Medicine::query()
                     ->where('is_active', true)
+                    ->with('dosageForm:id,name')
                     ->orderBy('name')
-                    ->get(['id', 'name', 'generic_name', 'brand_name', 'strength', 'dosage_form', 'route']),
+                    ->get(['id', 'name', 'generic_name', 'brand_name', 'strength', 'dosage_form_id', 'route']),
+                'dosages' => Dosage::query()
+                    ->where('is_active', true)
+                    ->orderBy('sort_order')
+                    ->orderBy('name')
+                    ->get(['id', 'name']),
+                'prescription_instruction_options' => PrescriptionInstructionOption::query()
+                    ->where('is_active', true)
+                    ->whereIn('option_type', ['dose', 'frequency', 'duration'])
+                    ->orderBy('option_type')
+                    ->orderBy('sort_order')
+                    ->orderBy('id')
+                    ->get(['id', 'option_type', 'dosage_form_id', 'dose', 'frequency', 'duration']),
                 'investigations' => Investigation::query()
                     ->orderBy('name')
                     ->get(['id', 'name', 'price']),
@@ -86,11 +102,12 @@ class DoctorClinicalRecordController extends Controller
     }
 
     private function resourceWithClinicalData(
-        \App\Models\Appointment $appointment
+        Appointment $appointment
     ): AppointmentResource {
         return new AppointmentResource($appointment->load([
             'doctor:id,name',
             'consultation.prescriptions.items.medicine',
+            'consultation.prescriptions.items.dosageForm',
             'consultation.investigationOrders.items.investigation',
             'consultation.investigationOrders.items.receiptItem',
         ]));

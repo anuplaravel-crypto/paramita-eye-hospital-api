@@ -22,6 +22,7 @@ class InvestigationReceiptItem extends Model
         'agent_commission',
         'doctor_commission',
         'investigation_done_by_user_id',
+        'investigation_order_item_id',
         'status',
         'cancelled_at',
         'cancelled_by_user_id',

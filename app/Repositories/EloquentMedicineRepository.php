@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\Medicine;
+use App\Models\Dosage;
 use App\Repositories\Contracts\MedicineRepository;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -13,6 +14,7 @@ class EloquentMedicineRepository implements MedicineRepository
     public function all(?string $search = null, ?bool $isActive = null): Collection
     {
         return Medicine::query()
+            ->with('dosageForm:id,name')
             ->withCount('prescriptionItems')
             ->when($isActive !== null, fn (Builder $query) => $query->where('is_active', $isActive))
             ->when($search !== null && trim($search) !== '', function (Builder $query) use ($search): void {
@@ -23,7 +25,7 @@ class EloquentMedicineRepository implements MedicineRepository
                         ->orWhere('generic_name', 'like', $term)
                         ->orWhere('brand_name', 'like', $term)
                         ->orWhere('strength', 'like', $term)
-                        ->orWhere('dosage_form', 'like', $term);
+                        ->orWhereHas('dosageForm', fn (Builder $dosageQuery) => $dosageQuery->where('name', 'like', $term));
                 });
             })
             ->orderBy('name')
@@ -32,20 +34,37 @@ class EloquentMedicineRepository implements MedicineRepository
 
     public function findById(int $id): Medicine
     {
-        return Medicine::query()->withCount('prescriptionItems')->findOrFail($id);
+        return Medicine::query()->with('dosageForm:id,name')->withCount('prescriptionItems')->findOrFail($id);
     }
 
     /** @param array<string, mixed> $attributes */
     public function create(array $attributes): Medicine
     {
+        $this->mapDosageFormToId($attributes);
+
         return Medicine::query()->create($attributes);
     }
 
     /** @param array<string, mixed> $attributes */
     public function update(Medicine $medicine, array $attributes): Medicine
     {
+        $this->mapDosageFormToId($attributes);
         $medicine->fill($attributes)->save();
 
         return $medicine;
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function mapDosageFormToId(array &$attributes): void
+    {
+        if (! array_key_exists('dosage_form', $attributes)) {
+            return;
+        }
+
+        $attributes['dosage_form_id'] = Dosage::query()
+            ->where('name', $attributes['dosage_form'])
+            ->firstOrFail()
+            ->id;
+        unset($attributes['dosage_form']);
     }
 }

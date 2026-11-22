@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (! Schema::hasTable('prescription_items')) {
+            return;
+        }
+
         Schema::table('prescription_items', function (Blueprint $table): void {
             if (! Schema::hasColumn('prescription_items', 'status')) {
                 $table->string('status', 20)->default('active');

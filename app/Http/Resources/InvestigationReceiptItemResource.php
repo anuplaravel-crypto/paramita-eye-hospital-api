@@ -19,6 +19,7 @@ class InvestigationReceiptItemResource extends JsonResource
         return [
             'id' => $this->id,
             'investigation_id' => $this->investigation_id,
+            'investigation_order_item_id' => $this->investigation_order_item_id,
             'investigation' => $this->whenLoaded('investigation', fn (): ?array => $this->investigation === null ? null : [
                 'id' => $this->investigation->id,
                 'name' => $this->investigation->name,

@@ -187,7 +187,7 @@ class DoctorClinicalRecordService
                 'medicine_id' => $medicine->id,
                 'medicine_name' => $medicine->name,
                 'strength' => $itemData['strength'] ?? $medicine->strength,
-                'dosage_form' => $medicine->dosage_form,
+                'dosage_form_id' => $medicine->dosage_form_id,
                 'route' => $itemData['route'] ?? $medicine->route,
                 'dose' => $itemData['dose'] ?? null,
                 'frequency' => $itemData['frequency'] ?? null,

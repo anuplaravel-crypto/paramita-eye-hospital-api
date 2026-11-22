@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class PrescriptionItem extends Model
 {
     protected $fillable = [
-        'prescription_id', 'medicine_id', 'medicine_name', 'strength', 'dosage_form',
+        'prescription_id', 'medicine_id', 'dosage_form_id', 'medicine_name', 'strength',
         'route', 'dose', 'frequency', 'duration', 'quantity', 'eye_side', 'instructions', 'sort_order',
         'status', 'cancelled_at', 'cancelled_by_user_id', 'cancellation_reason',
     ];
@@ -25,6 +25,13 @@ class PrescriptionItem extends Model
         ];
     }
 
+    protected $appends = ['dosage_form'];
+
+    public function getDosageFormAttribute(): ?string
+    {
+        return $this->getRelationValue('dosageForm')?->name;
+    }
+
     /** @return BelongsTo<Prescription, $this> */
     public function prescription(): BelongsTo
     {
@@ -35,5 +42,11 @@ class PrescriptionItem extends Model
     public function medicine(): BelongsTo
     {
         return $this->belongsTo(Medicine::class);
+    }
+
+    /** @return BelongsTo<Dosage, $this> */
+    public function dosageForm(): BelongsTo
+    {
+        return $this->belongsTo(Dosage::class, 'dosage_form_id');
     }
 }

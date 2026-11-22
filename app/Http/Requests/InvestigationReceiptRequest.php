@@ -51,7 +51,8 @@ abstract class InvestigationReceiptRequest extends FormRequest
             ],
             'contact_number' => ['required', 'string', 'max:255'],
             'items' => ['required', 'array', 'min:1'],
-            'items.*' => ['required', 'array:investigation_id,discount,customer_requested_discount,agent_commission,doctor_commission,investigation_done_by_user_id'],
+            'items.*' => ['required', 'array:investigation_id,investigation_order_item_id,discount,customer_requested_discount,agent_commission,doctor_commission,investigation_done_by_user_id'],
+            'items.*.investigation_order_item_id' => ['nullable', 'integer', Rule::exists('investigation_order_items', 'id')],
             'items.*.investigation_id' => [
                 'required',
                 'integer',
