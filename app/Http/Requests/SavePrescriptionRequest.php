@@ -32,6 +32,7 @@ class SavePrescriptionRequest extends FormRequest
             'items.*.dose' => ['sometimes', 'nullable', 'string', 'max:100'],
             'items.*.frequency' => ['sometimes', 'nullable', 'string', 'max:100'],
             'items.*.duration' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'items.*.meal_timing' => ['sometimes', 'nullable', 'string', 'max:100'],
             'items.*.quantity' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'items.*.eye_side' => ['sometimes', 'nullable', 'string', 'max:20'],
             'items.*.instructions' => ['sometimes', 'nullable', 'string', 'max:5000'],

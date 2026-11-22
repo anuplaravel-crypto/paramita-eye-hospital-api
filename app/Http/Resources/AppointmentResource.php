@@ -61,6 +61,7 @@ class AppointmentResource extends JsonResource
                             'dose' => $item->dose,
                             'frequency' => $item->frequency,
                             'duration' => $item->duration,
+                            'meal_timing' => $item->meal_timing,
                             'quantity' => $item->quantity,
                             'eye_side' => $item->eye_side,
                             'instructions' => $item->instructions,

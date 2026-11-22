@@ -14,6 +14,7 @@ class PrescriptionInstructionOption extends Model
         'frequency',
         'duration',
         'instruction',
+        'meal_timing',
         'sort_order',
         'is_active',
     ];

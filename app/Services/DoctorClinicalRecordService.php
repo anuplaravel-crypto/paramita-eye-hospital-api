@@ -192,6 +192,7 @@ class DoctorClinicalRecordService
                 'dose' => $itemData['dose'] ?? null,
                 'frequency' => $itemData['frequency'] ?? null,
                 'duration' => $itemData['duration'] ?? null,
+                'meal_timing' => $itemData['meal_timing'] ?? null,
                 'quantity' => $itemData['quantity'] ?? null,
                 'eye_side' => $itemData['eye_side'] ?? null,
                 'instructions' => $itemData['instructions'] ?? null,
