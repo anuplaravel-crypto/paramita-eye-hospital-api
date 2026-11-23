@@ -5,8 +5,9 @@ use App\Http\Controllers\Admin\DosageController;
 use App\Http\Controllers\Admin\InvestigationController;
 use App\Http\Controllers\Admin\InvestigationReceiptController;
 use App\Http\Controllers\Admin\MedicineController;
-use App\Http\Controllers\Admin\PrescriptionInstructionOptionController;
 use App\Http\Controllers\Admin\PatientController;
+use App\Http\Controllers\Admin\PrescriptionInstructionOptionController;
+use App\Http\Controllers\Admin\PrintHeaderSettingController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\TechnicianCommissionController;
 use App\Http\Controllers\Admin\TechnicianCommissionRateController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Doctor\DoctorAppointmentController;
 use App\Http\Controllers\Doctor\DoctorClinicalRecordController;
+use App\Http\Controllers\Doctor\DoctorPrintHeaderController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -53,6 +55,8 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::middleware('role:doctor')->get('/doctor/clinical-catalogs', [DoctorClinicalRecordController::class, 'catalogs']);
+    Route::middleware('role:doctor')->get('/doctor/print-header-settings/{documentType}', [DoctorPrintHeaderController::class, 'show'])
+        ->whereIn('documentType', ['consultation_prescription', 'investigation']);
     Route::middleware('role:doctor')->post('/doctor/medicines', [DoctorClinicalRecordController::class, 'storeMedicine']);
 
     Route::middleware('role:admin')->prefix('admin')->group(function () {
@@ -63,6 +67,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('dosages', DosageController::class);
         Route::apiResource('medicines', MedicineController::class);
         Route::apiResource('prescription-instruction-options', PrescriptionInstructionOptionController::class);
+        Route::apiResource('print-header-settings', PrintHeaderSettingController::class);
         Route::get('investigation-receipts/daily-summary', [InvestigationReceiptController::class, 'dailySummary']);
         Route::get('investigation-receipts/report-summary', [InvestigationReceiptController::class, 'reportSummary']);
         Route::get('investigation-receipts/next-number', [InvestigationReceiptController::class, 'nextNumber']);
