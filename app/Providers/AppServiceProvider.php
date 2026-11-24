@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Repositories\Contracts\AppointmentRepository;
+use App\Repositories\Contracts\ComplaintRepository;
 use App\Repositories\Contracts\DosageRepository;
 use App\Repositories\Contracts\InvestigationReceiptRepository;
 use App\Repositories\Contracts\InvestigationRepository;
@@ -15,6 +16,7 @@ use App\Repositories\Contracts\TechnicianCommissionRepository;
 use App\Repositories\Contracts\UserAuthRepository;
 use App\Repositories\Contracts\UserRepository;
 use App\Repositories\EloquentAppointmentRepository;
+use App\Repositories\EloquentComplaintRepository;
 use App\Repositories\EloquentDosageRepository;
 use App\Repositories\EloquentInvestigationReceiptRepository;
 use App\Repositories\EloquentInvestigationRepository;
@@ -42,6 +44,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PrescriptionInstructionOptionRepository::class, EloquentPrescriptionInstructionOptionRepository::class);
         $this->app->bind(PrintHeaderSettingRepository::class, EloquentPrintHeaderSettingRepository::class);
         $this->app->bind(AppointmentRepository::class, EloquentAppointmentRepository::class);
+        $this->app->bind(ComplaintRepository::class, EloquentComplaintRepository::class);
         $this->app->bind(RoleRepository::class, EloquentRoleRepository::class);
         $this->app->bind(UserAuthRepository::class, EloquentUserAuthRepository::class);
         $this->app->bind(UserRepository::class, EloquentUserRepository::class);

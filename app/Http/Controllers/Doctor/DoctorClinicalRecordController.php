@@ -10,6 +10,7 @@ use App\Http\Requests\StoreMedicineRequest;
 use App\Http\Resources\AppointmentResource;
 use App\Http\Resources\MedicineResource;
 use App\Models\Appointment;
+use App\Models\Complaint;
 use App\Models\Dosage;
 use App\Models\Investigation;
 use App\Models\Medicine;
@@ -24,6 +25,11 @@ class DoctorClinicalRecordController extends Controller
     {
         return response()->json([
             'data' => [
+                'complaints' => Complaint::query()
+                    ->where('is_active', true)
+                    ->orderBy('sort_order')
+                    ->orderBy('name')
+                    ->get(['id', 'name']),
                 'medicines' => Medicine::query()
                     ->where('is_active', true)
                     ->with('dosageForm:id,name')
