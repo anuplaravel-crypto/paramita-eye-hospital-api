@@ -40,7 +40,7 @@ class DoctorClinicalRecordController extends Controller
                     ->orderBy('option_type')
                     ->orderBy('sort_order')
                     ->orderBy('id')
-                    ->get(['id', 'option_type', 'dosage_form_id', 'dose', 'frequency', 'duration', 'meal_timing']),
+                    ->get(['id', 'option_type', 'dosage_form_id', 'route', 'dose', 'frequency', 'duration', 'meal_timing']),
                 'investigations' => Investigation::query()
                     ->orderBy('name')
                     ->get(['id', 'name', 'price']),

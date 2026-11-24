@@ -9,6 +9,7 @@ class PrescriptionInstructionOption extends Model
 {
     protected $fillable = [
         'dosage_form_id',
+        'route',
         'option_type',
         'dose',
         'frequency',

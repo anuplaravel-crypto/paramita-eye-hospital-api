@@ -44,7 +44,7 @@ class PrescriptionInstructionOptionService
     }
 
     /** @param array<string, mixed> $data
-     *  @return array<string, mixed>
+     * @return array<string, mixed>
      */
     private function normalizeOptionData(array $data): array
     {
@@ -58,6 +58,10 @@ class PrescriptionInstructionOptionService
 
         if (! in_array($type, ['dose', 'meal_timing'], true)) {
             $data['dosage_form_id'] = null;
+        }
+
+        if ($type !== 'dose') {
+            $data['route'] = null;
         }
 
         return $data;

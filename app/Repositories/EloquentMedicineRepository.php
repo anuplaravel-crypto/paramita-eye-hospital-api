@@ -2,8 +2,8 @@
 
 namespace App\Repositories;
 
-use App\Models\Medicine;
 use App\Models\Dosage;
+use App\Models\Medicine;
 use App\Repositories\Contracts\MedicineRepository;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -52,6 +52,11 @@ class EloquentMedicineRepository implements MedicineRepository
         $medicine->fill($attributes)->save();
 
         return $medicine;
+    }
+
+    public function delete(Medicine $medicine): void
+    {
+        $medicine->delete();
     }
 
     /** @param array<string, mixed> $attributes */

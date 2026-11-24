@@ -17,4 +17,6 @@ interface MedicineRepository
 
     /** @param array<string, mixed> $attributes */
     public function update(Medicine $medicine, array $attributes): Medicine;
+
+    public function delete(Medicine $medicine): void;
 }

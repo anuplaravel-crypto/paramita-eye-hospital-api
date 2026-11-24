@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Medicine;
 use App\Repositories\Contracts\MedicineRepository;
 use Illuminate\Support\Collection;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 class MedicineService
 {
@@ -41,5 +42,16 @@ class MedicineService
     public function deactivateMedicine(int $id): void
     {
         $this->updateMedicine($id, ['is_active' => false]);
+    }
+
+    public function deleteMedicine(int $id): void
+    {
+        $medicine = $this->medicineRepository->findById($id);
+
+        if ($medicine->prescriptionItems()->exists()) {
+            throw new ConflictHttpException('This medicine has prescription history and cannot be deleted. Deactivate it instead.');
+        }
+
+        $this->medicineRepository->delete($medicine);
     }
 }

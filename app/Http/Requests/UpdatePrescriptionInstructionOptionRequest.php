@@ -18,6 +18,7 @@ class UpdatePrescriptionInstructionOptionRequest extends FormRequest
         return [
             'option_type' => ['required', Rule::in(['dose', 'frequency', 'duration', 'instruction', 'meal_timing'])],
             'dosage_form_id' => ['nullable', 'integer', Rule::requiredIf(in_array($this->input('option_type'), ['dose', 'meal_timing'], true)), Rule::exists('dosages', 'id')],
+            'route' => ['nullable', 'string', Rule::requiredIf($this->input('option_type') === 'dose'), Rule::in(['Oral', 'Ophthalmic'])],
             'dose' => ['nullable', 'string', 'max:100', Rule::requiredIf($this->input('option_type') === 'dose')],
             'frequency' => ['nullable', 'string', 'max:100', Rule::requiredIf($this->input('option_type') === 'frequency')],
             'duration' => ['nullable', 'string', 'max:100', Rule::requiredIf($this->input('option_type') === 'duration')],

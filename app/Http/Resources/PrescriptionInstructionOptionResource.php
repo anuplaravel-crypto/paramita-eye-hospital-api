@@ -16,6 +16,7 @@ class PrescriptionInstructionOptionResource extends JsonResource
             'id' => $this->id,
             'option_type' => $this->option_type,
             'dosage_form_id' => $this->dosage_form_id,
+            'route' => $this->route,
             'dosage_form' => $this->whenLoaded('dosageForm', fn () => $this->dosageForm === null ? null : [
                 'id' => $this->dosageForm->id,
                 'name' => $this->dosageForm->name,

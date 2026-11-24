@@ -51,8 +51,8 @@ class MedicineController extends Controller
 
     public function destroy(int $medicine, MedicineService $medicineService): MessageResource
     {
-        $medicineService->deactivateMedicine($medicine);
+        $medicineService->deleteMedicine($medicine);
 
-        return new MessageResource(['message' => 'Medicine deactivated successfully.']);
+        return new MessageResource(['message' => 'Medicine deleted successfully.']);
     }
 }
