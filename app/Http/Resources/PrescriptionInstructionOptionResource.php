@@ -26,6 +26,7 @@ class PrescriptionInstructionOptionResource extends JsonResource
             'duration' => $this->duration,
             'instruction' => $this->instruction,
             'meal_timing' => $this->meal_timing,
+            'advice' => $this->advice,
             'sort_order' => $this->sort_order,
             'is_active' => $this->is_active,
             'created_at' => $this->created_at,

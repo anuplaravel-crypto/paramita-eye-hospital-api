@@ -42,11 +42,11 @@ class DoctorClinicalRecordController extends Controller
                     ->get(['id', 'name']),
                 'prescription_instruction_options' => PrescriptionInstructionOption::query()
                     ->where('is_active', true)
-                    ->whereIn('option_type', ['dose', 'frequency', 'duration', 'meal_timing'])
+                    ->whereIn('option_type', ['dose', 'frequency', 'duration', 'meal_timing', 'advice'])
                     ->orderBy('option_type')
                     ->orderBy('sort_order')
                     ->orderBy('id')
-                    ->get(['id', 'option_type', 'dosage_form_id', 'route', 'dose', 'frequency', 'duration', 'meal_timing']),
+                    ->get(['id', 'option_type', 'dosage_form_id', 'route', 'dose', 'frequency', 'duration', 'meal_timing', 'advice']),
                 'investigations' => Investigation::query()
                     ->orderBy('name')
                     ->get(['id', 'name', 'price']),

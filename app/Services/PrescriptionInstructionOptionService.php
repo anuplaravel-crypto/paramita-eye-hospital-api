@@ -50,7 +50,7 @@ class PrescriptionInstructionOptionService
     {
         $type = $data['option_type'];
 
-        foreach (['dose', 'frequency', 'duration', 'instruction', 'meal_timing'] as $field) {
+        foreach (['dose', 'frequency', 'duration', 'instruction', 'meal_timing', 'advice'] as $field) {
             if ($field !== $type) {
                 $data[$field] = null;
             }
