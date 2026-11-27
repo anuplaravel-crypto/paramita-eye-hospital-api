@@ -180,7 +180,7 @@ class DoctorClinicalRecordService
                     ]);
                 }
             } else {
-                $item = new PrescriptionItem();
+                $item = new PrescriptionItem;
             }
 
             $item->fill([
@@ -196,6 +196,8 @@ class DoctorClinicalRecordService
                 'quantity' => $itemData['quantity'] ?? null,
                 'eye_side' => $itemData['eye_side'] ?? null,
                 'instructions' => $itemData['instructions'] ?? null,
+                'advice' => array_key_exists('advice', $itemData) ? $itemData['advice'] : $item->advice,
+                'next_visit' => array_key_exists('next_visit', $itemData) ? $itemData['next_visit'] : $item->next_visit,
                 'sort_order' => $index,
                 'status' => 'active',
                 'cancelled_at' => null,

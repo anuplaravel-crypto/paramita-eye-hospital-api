@@ -50,11 +50,15 @@ class PrescriptionInstructionOptionService
     {
         $type = $data['option_type'];
 
-        foreach (['dose', 'frequency', 'duration', 'instruction', 'meal_timing', 'advice'] as $field) {
+        foreach (['dose', 'frequency', 'duration', 'instruction', 'meal_timing', 'advice', 'next_visit'] as $field) {
             if ($field !== $type) {
                 $data[$field] = null;
             }
         }
+
+        $data['advice_hash'] = $type === 'advice' && filled($data['advice'] ?? null)
+            ? hash('sha256', mb_strtolower(trim($data['advice']), 'UTF-8'))
+            : null;
 
         if (! in_array($type, ['dose', 'meal_timing'], true)) {
             $data['dosage_form_id'] = null;

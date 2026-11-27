@@ -11,13 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('appointments', function (Blueprint $table) {
+        Schema::create('appointments', function (Blueprint $table): void {
             $table->bigIncrements('serial_number');
+            $table->foreignId('patient_id')->nullable()->constrained('patients')->nullOnDelete();
             $table->date('date')->useCurrent();
-            $table->string('name');
-            $table->unsignedTinyInteger('age');
-            $table->string('gender', 20);
-            $table->string('phone', 20)->index();
             $table->foreignId('doctor_id')->nullable()->constrained('users')->nullOnDelete();
             $table->string('status', 20)->default('waiting');
             $table->timestamp('prescription_started_at')->nullable();

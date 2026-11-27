@@ -15,6 +15,8 @@ interface AppointmentRepository
 
     public function findForDoctor(int $serialNumber, int $doctorId): Appointment;
 
+    public function findForDoctorWithHistory(int $serialNumber, int $doctorId): Appointment;
+
     public function findDoctorIdByNameAndType(string $name, string $type): ?int;
 
     /** @param array<string, mixed> $attributes */

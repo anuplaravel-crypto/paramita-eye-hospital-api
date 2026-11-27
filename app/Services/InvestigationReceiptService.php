@@ -33,7 +33,7 @@ class InvestigationReceiptService
     public function pendingOrders(?string $search = null, ?string $investigationType = null, ?string $orderDate = null): array
     {
         $query = InvestigationOrderItem::query()
-            ->with(['order.consultation.appointment.doctor:id,name,type', 'investigation:id,name'])
+            ->with(['order.consultation.appointment.doctor:id,name,type', 'order.consultation.appointment.patient:id,name,age,gender,phone', 'investigation:id,name'])
             ->where('status', 'pending')
             ->whereDoesntHave('receiptItem')
             ->whereHas('order', function ($orderQuery) use ($orderDate): void {
@@ -52,8 +52,9 @@ class InvestigationReceiptService
             $like = '%'.$term.'%';
             $query->where(function ($query) use ($like): void {
                 $query->whereHas('order.consultation.appointment', function ($appointmentQuery) use ($like): void {
-                    $appointmentQuery->where('name', 'like', $like)
-                        ->orWhere('phone', 'like', $like)
+                    $appointmentQuery->whereHas('patient', fn ($patients) => $patients
+                        ->where('name', 'like', $like)
+                        ->orWhere('phone', 'like', $like))
                         ->orWhere('serial_number', 'like', $like);
                 })->orWhereHas('order', fn ($orderQuery) => $orderQuery->where('id', 'like', $like));
             });
@@ -68,10 +69,10 @@ class InvestigationReceiptService
                 'order_item_id' => $item->id,
                 'appointment_serial_number' => $appointment?->serial_number,
                 'appointment_date' => $appointment?->date?->format('Y-m-d'),
-                'patient_name' => $appointment?->name,
-                'age' => $appointment?->age,
-                'gender' => $appointment?->gender,
-                'contact_number' => $appointment?->phone,
+                'patient_name' => $appointment?->patient?->name,
+                'age' => $appointment?->patient?->age,
+                'gender' => $appointment?->patient?->gender,
+                'contact_number' => $appointment?->patient?->phone,
                 'doctor_name' => $doctor?->name,
                 'investigation_type' => $doctor?->type,
                 'investigation_id' => $item->investigation_id,
@@ -223,7 +224,7 @@ class InvestigationReceiptService
             throw ValidationException::withMessages(['items' => 'An investigation order item can only be billed once.']);
         }
         $orderItems = $orderItemIds === [] ? collect() : InvestigationOrderItem::query()
-            ->with(['order.consultation.appointment.doctor', 'receiptItem'])
+            ->with(['order.consultation.appointment.doctor', 'order.consultation.appointment.patient:id,name,age,gender,phone', 'receiptItem'])
             ->whereIn('id', array_unique($orderItemIds))
             ->lockForUpdate()
             ->get()
@@ -271,8 +272,8 @@ class InvestigationReceiptService
                     $appointment === null
                     || $doctor === null
                     || strtolower((string) ($receiptData['investigation_type'] ?? '')) !== strtolower((string) $doctor->type)
-                    || strcasecmp(trim((string) ($receiptData['patient_name'] ?? '')), trim((string) $appointment->name)) !== 0
-                    || trim((string) ($receiptData['contact_number'] ?? '')) !== trim((string) $appointment->phone)
+                    || strcasecmp(trim((string) ($receiptData['patient_name'] ?? '')), trim((string) $appointment->patient?->name)) !== 0
+                    || trim((string) ($receiptData['contact_number'] ?? '')) !== trim((string) $appointment->patient?->phone)
                     || strcasecmp(trim((string) ($receiptData['doctor_name'] ?? '')), trim((string) $doctor->name)) !== 0
                 ) {
                     throw ValidationException::withMessages(["items.{$index}.investigation_order_item_id" => 'Receipt patient, doctor, and type must match the doctor order.']);

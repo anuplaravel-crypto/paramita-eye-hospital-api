@@ -9,7 +9,7 @@ class PrescriptionItem extends Model
 {
     protected $fillable = [
         'prescription_id', 'medicine_id', 'dosage_form_id', 'medicine_name', 'strength',
-        'route', 'dose', 'frequency', 'duration', 'meal_timing', 'quantity', 'eye_side', 'instructions', 'sort_order',
+        'route', 'dose', 'frequency', 'duration', 'meal_timing', 'quantity', 'eye_side', 'instructions', 'advice', 'next_visit', 'sort_order',
         'status', 'cancelled_at', 'cancelled_by_user_id', 'cancellation_reason',
     ];
 
@@ -19,6 +19,7 @@ class PrescriptionItem extends Model
             'prescription_id' => 'integer',
             'medicine_id' => 'integer',
             'quantity' => 'decimal:2',
+            'advice' => 'array',
             'sort_order' => 'integer',
             'cancelled_at' => 'datetime',
             'cancelled_by_user_id' => 'integer',

@@ -14,7 +14,7 @@ class Patient extends Model
     /** @use HasFactory<PatientFactory> */
     use HasFactory, SoftDeletes;
 
-    protected $fillable = ['name', 'age', 'gender', 'phone', 'created_by', 'updated_by'];
+    protected $fillable = ['patient_code', 'name', 'age', 'gender', 'phone', 'created_by', 'updated_by'];
 
     protected function casts(): array
     {
@@ -25,6 +25,12 @@ class Patient extends Model
     public function prescriptionIntakes(): HasMany
     {
         return $this->hasMany(PrescriptionIntake::class);
+    }
+
+    /** @return HasMany<Appointment, $this> */
+    public function appointments(): HasMany
+    {
+        return $this->hasMany(Appointment::class);
     }
 
     /** @return BelongsTo<User, $this> */

@@ -21,7 +21,7 @@ class DoctorAppointmentController extends Controller
 
     public function show(int $serialNumber, SearchMyAppointmentsRequest $request, AppointmentService $service): AppointmentResource
     {
-        $appointment = $service->getDoctorAppointment(
+        $appointment = $service->getDoctorAppointmentWithHistory(
             $serialNumber,
             (int) $request->user()->getAuthIdentifier()
         );

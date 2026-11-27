@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreAppointmentRequest extends FormRequest
 {
@@ -23,10 +24,11 @@ class StoreAppointmentRequest extends FormRequest
     {
         return [
             'date' => ['required', 'date'],
-            'name' => ['required', 'string', 'max:255'],
-            'age' => ['required', 'integer', 'min:0', 'max:130'],
-            'gender' => ['required', 'in:male,female,other'],
-            'phone' => ['required', 'string', 'max:20', 'regex:/^(?:\+?880)?0?1[3-9]\d{8}$/'],
+            'patient_id' => ['nullable', 'integer', Rule::exists('patients', 'id')],
+            'name' => ['required_without:patient_id', 'string', 'max:255'],
+            'age' => ['required_without:patient_id', 'integer', 'min:0', 'max:130'],
+            'gender' => ['required_without:patient_id', 'in:male,female,other'],
+            'phone' => ['required_without:patient_id', 'string', 'max:20', 'regex:/^(?:\+?880)?0?1[3-9]\d{8}$/'],
         ];
     }
 }

@@ -13,11 +13,13 @@ class EloquentAppointmentRepository implements AppointmentRepository
     public function paginateForStaff(?string $search): LengthAwarePaginator
     {
         return Appointment::query()
-            ->with('doctor:id,name')
+            ->with(['doctor:id,name', 'patient:id,patient_code,name,age,gender,phone'])
             ->when($search !== null && $search !== '', function ($query) use ($search): void {
                 $query->where(function ($query) use ($search): void {
-                    $query->where('name', 'like', '%'.$search.'%')
-                        ->orWhere('phone', 'like', '%'.$search.'%')
+                    $query->whereHas('patient', fn ($patients) => $patients
+                        ->where('name', 'like', '%'.$search.'%')
+                        ->orWhere('phone', 'like', '%'.$search.'%'))
+                        ->orWhereHas('patient', fn ($patients) => $patients->where('patient_code', 'like', '%'.$search.'%'))
                         ->orWhere('date', 'like', '%'.$search.'%')
                         ->orWhere('serial_number', ctype_digit($search) ? (int) $search : -1);
                 });
@@ -30,12 +32,14 @@ class EloquentAppointmentRepository implements AppointmentRepository
     public function paginateForDoctor(int $doctorId, ?string $search): LengthAwarePaginator
     {
         return Appointment::query()
-            ->with('doctor:id,name')
+            ->with(['doctor:id,name', 'patient:id,patient_code,name,age,gender,phone'])
             ->where('doctor_id', $doctorId)
             ->when($search !== null && $search !== '', function ($query) use ($search): void {
                 $query->where(function ($query) use ($search): void {
-                    $query->where('name', 'like', '%'.$search.'%')
-                        ->orWhere('phone', 'like', '%'.$search.'%')
+                    $query->whereHas('patient', fn ($patients) => $patients
+                        ->where('name', 'like', '%'.$search.'%')
+                        ->orWhere('phone', 'like', '%'.$search.'%'))
+                        ->orWhereHas('patient', fn ($patients) => $patients->where('patient_code', 'like', '%'.$search.'%'))
                         ->orWhere('date', 'like', '%'.$search.'%')
                         ->orWhere('serial_number', ctype_digit($search) ? (int) $search : -1);
                 });
@@ -48,13 +52,30 @@ class EloquentAppointmentRepository implements AppointmentRepository
 
     public function find(int $serialNumber): Appointment
     {
-        return Appointment::query()->with('doctor:id,name')->findOrFail($serialNumber);
+        return Appointment::query()->with(['doctor:id,name', 'patient:id,patient_code,name,age,gender,phone'])->findOrFail($serialNumber);
     }
 
     public function findForDoctor(int $serialNumber, int $doctorId): Appointment
     {
         return Appointment::query()
-            ->with('doctor:id,name')
+            ->with(['doctor:id,name', 'patient:id,patient_code,name,age,gender,phone'])
+            ->where('doctor_id', $doctorId)
+            ->findOrFail($serialNumber);
+    }
+
+    public function findForDoctorWithHistory(int $serialNumber, int $doctorId): Appointment
+    {
+        return Appointment::query()
+            ->with([
+                'doctor:id,name',
+                'patient:id,patient_code,name,age,gender,phone',
+                'patient.appointments' => fn ($appointments) => $appointments
+                    ->where('serial_number', '!=', $serialNumber)
+                    ->orderByDesc('date')
+                    ->orderByDesc('serial_number')
+                    ->limit(10),
+                'patient.appointments.consultation.prescriptions.items',
+            ])
             ->where('doctor_id', $doctorId)
             ->findOrFail($serialNumber);
     }

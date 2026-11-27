@@ -18,6 +18,7 @@ class PatientResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'patient_code' => $this->patient_code,
             'name' => $this->name,
             'age' => $this->age,
             'gender' => $this->gender,

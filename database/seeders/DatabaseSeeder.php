@@ -19,6 +19,8 @@ class DatabaseSeeder extends Seeder
             InvestigationSeeder::class,
             TechnicianCommissionRateSeeder::class,
             PrintHeaderSettingSeeder::class,
+            VisualAcuityOptionSeeder::class,
+            EyeComplaintSeeder::class,
         ]);
 
         // User::factory(10)->create();

@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\TechnicianCommissionController;
 use App\Http\Controllers\Admin\TechnicianCommissionRateController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\VisualAcuityOptionController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Doctor\DoctorAppointmentController;
 use App\Http\Controllers\Doctor\DoctorClinicalRecordController;
@@ -38,6 +39,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
 
     Route::middleware('role:admin|staff')->prefix('appointments')->group(function () {
+        Route::get('/patients', [PatientController::class, 'searchForAppointment']);
         Route::get('/', [AppointmentController::class, 'index']);
         Route::post('/', [AppointmentController::class, 'store']);
         Route::get('/{serialNumber}', [AppointmentController::class, 'show']);
@@ -56,6 +58,8 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::middleware('role:doctor')->get('/doctor/clinical-catalogs', [DoctorClinicalRecordController::class, 'catalogs']);
+    Route::middleware('role:doctor')->post('/doctor/complaints', [DoctorClinicalRecordController::class, 'storeComplaint']);
+    Route::middleware('role:doctor')->post('/doctor/visual-acuity-options', [DoctorClinicalRecordController::class, 'storeVisualAcuityOption']);
     Route::middleware('role:doctor')->get('/doctor/print-header-settings/{documentType}', [DoctorPrintHeaderController::class, 'show'])
         ->whereIn('documentType', ['consultation_prescription', 'investigation']);
     Route::middleware('role:doctor')->post('/doctor/medicines', [DoctorClinicalRecordController::class, 'storeMedicine']);
@@ -69,6 +73,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('dosages', DosageController::class);
         Route::apiResource('medicines', MedicineController::class);
         Route::apiResource('prescription-instruction-options', PrescriptionInstructionOptionController::class);
+        Route::apiResource('visual-acuity-options', VisualAcuityOptionController::class);
         Route::apiResource('print-header-settings', PrintHeaderSettingController::class);
         Route::get('investigation-receipts/daily-summary', [InvestigationReceiptController::class, 'dailySummary']);
         Route::get('investigation-receipts/report-summary', [InvestigationReceiptController::class, 'reportSummary']);

@@ -18,11 +18,47 @@ class AppointmentResource extends JsonResource
     {
         return [
             'serial_number' => $this->serial_number,
+            'patient_id' => $this->patient_id,
+            'patient_code' => $this->whenLoaded('patient', fn (): ?string => $this->patient?->patient_code),
+            'patient_history' => $this->whenLoaded('patient', function (): ?array {
+                if ($this->patient === null || ! $this->patient->relationLoaded('appointments')) {
+                    return null;
+                }
+
+                return [
+                    'patient_code' => $this->patient->patient_code,
+                    'visits' => $this->patient->appointments->map(fn (Appointment $visit): array => [
+                        'serial_number' => $visit->serial_number,
+                        'date' => $visit->date?->format('Y-m-d'),
+                        'consultation' => $visit->consultation === null ? null : [
+                            'chief_complaint' => $visit->consultation->chief_complaint,
+                            'affected_eye' => $visit->consultation->affected_eye,
+                            'visual_acuity' => $visit->consultation->visual_acuity,
+                            'examination_findings' => $visit->consultation->examination_findings,
+                            'assessment' => $visit->consultation->assessment,
+                            'notes' => $visit->consultation->notes,
+                            'prescriptions' => $visit->consultation->prescriptions->map(fn ($prescription): array => [
+                                'stage' => $prescription->stage,
+                                'status' => $prescription->status,
+                                'items' => $prescription->items->map(fn ($item): array => [
+                                    'medicine_name' => $item->medicine_name,
+                                    'strength' => $item->strength,
+                                    'dose' => $item->dose,
+                                    'frequency' => $item->frequency,
+                                    'duration' => $item->duration,
+                                    'eye_side' => $item->eye_side,
+                                    'instructions' => $item->instructions,
+                                ])->values(),
+                            ])->values(),
+                        ],
+                    ])->values(),
+                ];
+            }),
             'date' => $this->date?->format('Y-m-d'),
-            'name' => $this->name,
-            'age' => $this->age,
-            'gender' => $this->gender,
-            'phone' => $this->phone,
+            'name' => $this->whenLoaded('patient', fn (): ?string => $this->patient?->name),
+            'age' => $this->whenLoaded('patient', fn (): ?int => $this->patient?->age),
+            'gender' => $this->whenLoaded('patient', fn (): ?string => $this->patient?->gender),
+            'phone' => $this->whenLoaded('patient', fn (): ?string => $this->patient?->phone),
             'doctor_id' => $this->doctor_id,
             'doctor_name' => $this->whenLoaded('doctor', fn (): ?string => $this->doctor?->name),
             'status' => $this->status,
@@ -65,6 +101,8 @@ class AppointmentResource extends JsonResource
                             'quantity' => $item->quantity,
                             'eye_side' => $item->eye_side,
                             'instructions' => $item->instructions,
+                            'advice' => $item->advice,
+                            'next_visit' => $item->next_visit,
                             'sort_order' => $item->sort_order,
                         ])->values(),
                     ])->values(),
