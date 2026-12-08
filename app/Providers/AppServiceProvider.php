@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Repositories\Contracts\AppointmentRepository;
 use App\Repositories\Contracts\ComplaintRepository;
+use App\Repositories\Contracts\DiagnosisRepository;
 use App\Repositories\Contracts\DosageRepository;
 use App\Repositories\Contracts\InvestigationReceiptRepository;
 use App\Repositories\Contracts\InvestigationRepository;
@@ -19,6 +20,7 @@ use App\Repositories\Contracts\UserRepository;
 use App\Repositories\Contracts\VisualAcuityOptionRepository;
 use App\Repositories\EloquentAppointmentRepository;
 use App\Repositories\EloquentComplaintRepository;
+use App\Repositories\EloquentDiagnosisRepository;
 use App\Repositories\EloquentDosageRepository;
 use App\Repositories\EloquentInvestigationReceiptRepository;
 use App\Repositories\EloquentInvestigationRepository;
@@ -43,6 +45,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(InvestigationReceiptRepository::class, EloquentInvestigationReceiptRepository::class);
         $this->app->bind(InvestigationRepository::class, EloquentInvestigationRepository::class);
+        $this->app->bind(DiagnosisRepository::class, EloquentDiagnosisRepository::class);
         $this->app->bind(DosageRepository::class, EloquentDosageRepository::class);
         $this->app->bind(MedicineRepository::class, EloquentMedicineRepository::class);
         $this->app->bind(PrescriptionInstructionOptionRepository::class, EloquentPrescriptionInstructionOptionRepository::class);

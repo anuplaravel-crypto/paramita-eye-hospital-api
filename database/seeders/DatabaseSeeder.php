@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             InvestigationSeeder::class,
+            DiagnosisSeeder::class,
             TechnicianCommissionRateSeeder::class,
             PrintHeaderSettingSeeder::class,
             VisualAcuityOptionSeeder::class,

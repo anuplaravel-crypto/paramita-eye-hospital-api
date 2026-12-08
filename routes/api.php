@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AppointmentController;
 use App\Http\Controllers\Admin\ComplaintController;
+use App\Http\Controllers\Admin\DiagnosisController;
 use App\Http\Controllers\Admin\DosageController;
 use App\Http\Controllers\Admin\InvestigationController;
 use App\Http\Controllers\Admin\InvestigationReceiptController;
@@ -70,6 +71,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('roles', RoleController::class);
         Route::apiResource('investigations', InvestigationController::class);
         Route::apiResource('complaints', ComplaintController::class);
+        Route::apiResource('diagnoses', DiagnosisController::class);
         Route::apiResource('dosages', DosageController::class);
         Route::apiResource('medicines', MedicineController::class);
         Route::apiResource('prescription-instruction-options', PrescriptionInstructionOptionController::class);
